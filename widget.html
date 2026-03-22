@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BG Widget</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --brand: #2563eb;
+      --brand-2: #1d4ed8;
+      --ok: #16a34a;
+      --warn: #f59e0b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, Arial, sans-serif; background: var(--bg); color: var(--text); }
+
+    .wrap { max-width: 1220px; margin: 18px auto; padding: 0 16px; }
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.04);
+      position: relative;
+      min-height: 560px;
+    }
+
+    h3 { margin: 0 0 14px 0; font-size: 30px; font-weight: 900; letter-spacing: -0.02em; }
+    .msg {
+      margin: 0 0 12px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eef2ff;
+      color: #1e3a8a;
+      border: 1px solid #c7d2fe;
+      white-space: pre-wrap;
+    }
+
+    .ui { display: flex; flex-direction: column; gap: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    button {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 16px rgba(15, 23, 42, 0.08); }
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    button.primary:hover { background: var(--brand-2); }
+
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input[type='text'], input[type='file'] {
+      min-width: 260px;
+      width: min(640px, 100%);
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .bank {
+      border: 1px solid #dbe5f6;
+      border-radius: 14px;
+      padding: 12px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.08);
+      margin-bottom: 10px;
+    }
+    .bank-title { font-weight: 600; margin-bottom: 4px; }
+    .bank-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .bank-option {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #dbe5f6;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+    .bank-option.recommended {
+      border-color: #60a5fa;
+      background: #eef6ff;
+      box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.22);
+    }
+    .bank-option.selected {
+      border-color: #3b82f6;
+      background: #eaf2ff;
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.14);
+    }
+
+    .doc-item { font-size: 14px; }
+    .doc-item.ok { color: var(--ok); }
+    .doc-item.need { color: #b45309; }
+
+    .start-hero { margin-bottom: 18px; font-size: 32px; font-weight: 900; }
+    .start-cards { display: grid; grid-template-columns: repeat(3, minmax(260px, 1fr)); gap: 16px; }
+    .start-card {
+      min-height: 360px;
+      border-radius: 26px;
+      border: 1px solid #e2e8f0;
+      background: #fff;
+      box-shadow: 0 18px 30px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      transition: transform .2s ease, box-shadow .2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .start-card:hover { transform: translateY(-4px); box-shadow: 0 22px 36px rgba(15, 23, 42, 0.12); }
+    .start-card h4 { margin: 0; font-size: 34px; }
+    .start-card p { margin: 0; text-align: center; font-size: 24px; font-weight: 800; max-width: 320px; line-height: 1.25; }
+    .card-input {
+      width: 100%;
+      max-width: 320px;
+      border: 3px solid #111827;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .drop-zone {
+      width: 100%;
+      max-width: none;
+      border: 2px dashed #93c5fd;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      color: #1e3a8a;
+      font-weight: 600;
+      background: #f8fbff;
+      cursor: pointer;
+    }
+    .drop-zone.dragover { background: #eaf2ff; border-color: #2563eb; }
+    .manager-switch { display: flex; gap: 8px; }
+    .manager-switch button.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .manager-panel { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 8px; }
+    .manager-panel textarea {
+      width: 100%;
+      min-height: 90px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .docs-layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(260px, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-top: 10px;
+    }
+    .upload-card {
+      border: 2px dashed #93c5fd;
+      border-radius: 16px;
+      background: #f8fbff;
+      min-height: 180px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #1e3a8a;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(37, 99, 235, 0.08);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .upload-card:hover { transform: translateY(-2px); box-shadow: 0 14px 24px rgba(37, 99, 235, 0.12); }
+    .upload-card.dragover { border-color: #2563eb; background: #eaf2ff; }
+    .uploaded-list {
+      border: 1px solid #dbe5f6;
+      border-radius: 14px;
+      background: #fff;
+      padding: 12px;
+      min-height: 180px;
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+    }
+    .uploaded-list h4 { margin: 0 0 10px 0; font-size: 16px; }
+    .uploaded-file-item { font-size: 14px; margin: 0 0 6px 0; }
+
+    .loader {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,.92);
+      border-radius: 16px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+      text-align: center;
+      padding: 16px;
+    }
+
+    .loader.active { display: flex; }
+    .loader img { width: 220px; max-width: 80%; border-radius: 12px; }
+    .loader .hint { color: #334155; font-size: 14px; max-width: 560px; }
+
+    .pulse-btn { animation: pressPulse .35s ease; }
+    @keyframes pressPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(.96); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="box">
+    <div id="loader" class="loader">
+      <img id="loaderGif" src="" alt="loading" />
+      <div id="loaderHint" class="hint"></div>
+    </div>
+
+    <h3>Виджет банковских гарантий</h3>
+    <div id="msg" class="msg"></div>
+    <div id="ui" class="ui"></div>
+  </div>
+</div>
+
+<script>
+  const api = location.origin;
+  let sessionId = null;
+  let numberDebounceTimer = null;
+
+  const msgEl = document.getElementById('msg');
+  const uiEl = document.getElementById('ui');
+  const loaderEl = document.getElementById('loader');
+  const loaderGifEl = document.getElementById('loaderGif');
+  const loaderHintEl = document.getElementById('loaderHint');
+
+  const GIF_1 = 'https://media4.giphy.com/media/heIX5HfWgEYlW/giphy.gif';
+  const GIF_2 = 'https://media.giphy.com/media/l46Cy1rHbQ92uuLXa/giphy.gif';
+  const GIF_3 = 'https://media.giphy.com/media/3o7TKU8RvQuomFfUUU/giphy.gif';
+
+  let loadingTimers = [];
+
+  function startLoading(initialText = 'Начали анализировать информацию...') {
+    stopLoading();
+    loaderEl.classList.add('active');
+    loaderGifEl.src = GIF_1;
+    loaderHintEl.textContent = initialText;
+
+    loadingTimers.push(setTimeout(() => {
+      loaderGifEl.src = GIF_2;
+      loaderHintEl.textContent = 'Анализируем документы и параметры. Это может занять до 1 минуты.';
+    }, 60_000));
+
+    loadingTimers.push(setTimeout(() => {
+      loaderGifEl.src = GIF_3;
+      loaderHintEl.textContent = 'Поиск всё ещё идёт. Пожалуйста, подождите, скоро вернёмся с результатом.';
+    }, 120_000));
+  }
+
+  function stopLoading() {
+    for (const t of loadingTimers) clearTimeout(t);
+    loadingTimers = [];
+    loaderEl.classList.remove('active');
+  }
+
+  async function post(path, data) {
+    const res = await fetch(api + path, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data || {}),
+    });
+    return res.json();
+  }
+
+  function renderStartCards() {
+    const hero = document.createElement('div');
+    hero.className = 'start-hero';
+    hero.textContent = 'МЕСТО ДЛЯ ТЕКСТА';
+    uiEl.appendChild(hero);
+
+    const grid = document.createElement('div');
+    grid.className = 'start-cards';
+
+    const numberCard = document.createElement('div');
+    numberCard.className = 'start-card';
+    numberCard.innerHTML = '<h4>🔎</h4><p>Укажите номер закупки или ИКЗ</p>';
+
+    const numberInput = document.createElement('input');
+    numberInput.className = 'card-input';
+    numberInput.type = 'text';
+    numberInput.placeholder = 'Введите номер';
+    numberInput.oninput = () => {
+      const normalized = (numberInput.value || '').replace(/\D/g, '');
+      if (normalized.length < 8) return;
+      if (numberDebounceTimer) clearTimeout(numberDebounceTimer);
+      numberDebounceTimer = setTimeout(() => {
+        action('/intake/number', {id_text: numberInput.value}, true);
+      }, 1400);
+    };
+    numberCard.appendChild(numberInput);
+
+    const fileCard = document.createElement('div');
+    fileCard.className = 'start-card drop-zone';
+    fileCard.innerHTML = '<h4>📎</h4><p>Загрузить файл контракта или перетащите сюда</p>';
+
+    const fileInput = document.createElement('input');
+    fileInput.type = 'file';
+    fileInput.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+    fileInput.style.display = 'none';
+    fileInput.onchange = () => {
+      const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+      if (file) uploadContract(file);
+    };
+
+    fileCard.onclick = () => fileInput.click();
+    fileCard.ondragover = (e) => { e.preventDefault(); fileCard.classList.add('dragover'); };
+    fileCard.ondragleave = () => fileCard.classList.remove('dragover');
+    fileCard.ondrop = (e) => {
+      e.preventDefault();
+      fileCard.classList.remove('dragover');
+      const file = e.dataTransfer?.files && e.dataTransfer.files[0] ? e.dataTransfer.files[0] : null;
+      if (file) uploadContract(file);
+    };
+    fileCard.appendChild(fileInput);
+
+    const managerCard = document.createElement('div');
+    managerCard.className = 'start-card';
+    managerCard.innerHTML = '<h4>👨‍💼</h4><p>Позвать менеджера</p>';
+
+    const switcher = document.createElement('div');
+    switcher.className = 'manager-switch';
+    const messageBtn = document.createElement('button');
+    const callBtn = document.createElement('button');
+    messageBtn.textContent = '✉️ Написать';
+    callBtn.textContent = '📞 Перезвонить';
+    messageBtn.classList.add('active');
+    switcher.appendChild(messageBtn);
+    switcher.appendChild(callBtn);
+
+    const panel = document.createElement('div');
+    panel.className = 'manager-panel';
+
+    function renderManagerPanel(mode) {
+      panel.innerHTML = '';
+      messageBtn.classList.toggle('active', mode === 'message');
+      callBtn.classList.toggle('active', mode === 'call');
+      if (mode === 'message') {
+        const ta = document.createElement('textarea');
+        ta.placeholder = 'Напишите сообщение менеджеру...';
+        const sendBtn = document.createElement('button');
+        sendBtn.className = 'primary';
+        sendBtn.textContent = 'Отправить сообщение';
+        sendBtn.onclick = () => action('/manager/message', {text: ta.value || ''}, true);
+        panel.appendChild(ta);
+        panel.appendChild(sendBtn);
+      } else {
+        const phone = document.createElement('input');
+        phone.type = 'text';
+        phone.placeholder = 'Введите телефон';
+        const callManagerBtn = document.createElement('button');
+        callManagerBtn.className = 'primary';
+        callManagerBtn.textContent = 'Максим перезвони мне';
+        callManagerBtn.onclick = () => action('/manager/phone', {phone: phone.value || ''}, true);
+        panel.appendChild(phone);
+        panel.appendChild(callManagerBtn);
+      }
+    }
+
+    messageBtn.onclick = () => renderManagerPanel('message');
+    callBtn.onclick = () => renderManagerPanel('call');
+    renderManagerPanel('message');
+
+    managerCard.appendChild(switcher);
+    managerCard.appendChild(panel);
+
+    grid.appendChild(numberCard);
+    grid.appendChild(fileCard);
+    grid.appendChild(managerCard);
+
+    uiEl.appendChild(grid);
+  }
+
+  function render(ev) {
+    msgEl.textContent = ev.message || '';
+    uiEl.innerHTML = '';
+
+    if (ev.stage === 'start' || ev.stage === 'manager_contact') {
+      renderStartCards();
+      return;
+    }
+
+    if (ev.stage === 'await_number') {
+      inputWithBtn('Введите номер закупки / ИКЗ', 'Продолжить', (v) => action('/intake/number', {id_text: v}), true);
+      return;
+    }
+
+    if (ev.stage === 'await_file') {
+      fileWithBtn('Выберите файл контракта', 'Загрузить контракт', (file) => uploadContract(file));
+      return;
+    }
+
+    if (ev.stage === 'await_phone') {
+      inputWithBtn('Введите телефон', 'Отправить', (v) => action('/manager/phone', {phone: v}));
+      return;
+    }
+
+    if (ev.stage === 'await_law') {
+      const a = actions();
+      ['44', '223', 'Коммерческий'].forEach(l => btn(l, () => action('/law', {law: l}, true), a, true));
+      return;
+    }
+
+    if (ev.stage === 'banks') {
+      (ev.payload?.groups || []).forEach(g => {
+        const block = document.createElement('div');
+        block.className = 'bank';
+        block.innerHTML = `
+          <div class="bank-title">${g.title}</div>
+          <div class="muted">Сумма ${Number(g.amount || 0).toLocaleString('ru-RU')} ₽ • Срок ${g.days || '—'} дней</div>
+        `;
+
+        const options = document.createElement('div');
+        options.className = 'bank-list';
+
+        const sortedBanks = [...(g.banks || [])].sort((a, b) => Number(a.rate || 999) - Number(b.rate || 999));
+        const recommendedId = sortedBanks[0] ? sortedBanks[0].id : null;
+
+        sortedBanks.forEach(b => {
+          const selected = (g.selected || []).includes(b.id);
+          const option = document.createElement('button');
+          option.className = 'bank-option';
+          if (b.id === recommendedId) option.classList.add('recommended');
+          if (selected) option.classList.add('selected');
+
+          option.innerHTML = `${selected ? '✅' : '⬜'} <strong>${b.name}</strong> — ${b.rate}% ${b.id === recommendedId ? '<span class="muted">• рекомендуем</span>' : ''}`;
+          option.onclick = () => action('/banks/toggle', {kind: g.kind, bank_id: b.id});
+          options.appendChild(option);
+        });
+
+        block.appendChild(options);
+
+        const bActions = document.createElement('div');
+        bActions.className = 'actions';
+        btn('Выбрать/снять все', async () => {
+          startLoading('Обновляем выбор банков...');
+          const url = `${api}/banks/select_all?kind=${encodeURIComponent(g.kind)}`;
+          const res = await fetch(url, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({session_id: sessionId})});
+          const ev2 = await res.json();
+          stopLoading();
+          render(ev2);
+        }, bActions);
+
+        block.appendChild(bActions);
+        uiEl.appendChild(block);
+      });
+
+      const a = actions();
+      btn('➡️ Дальше', (e) => {
+        if (e && e.currentTarget) {
+          e.currentTarget.classList.add('pulse-btn');
+          setTimeout(() => e.currentTarget.classList.remove('pulse-btn'), 360);
+        }
+        action('/banks/next', {}, true);
+      }, a, true);
+      return;
+    }
+
+    if (ev.stage === 'company_picker') {
+      const a = actions();
+      (ev.payload?.companies || []).forEach(c => btn(`🏢 ${c.name}`, () => action('/company/select', {company_id: c.id}, true), a));
+      btn('➕ Гарантия для новой компании', () => action('/company/new', {}, true), a, true);
+      return;
+    }
+
+    if (ev.stage === 'documents') {
+      const docs = ev.payload?.documents || [];
+      const needTitle = document.createElement('div');
+      needTitle.className = 'bank-title';
+      needTitle.textContent = 'Необходимые документы';
+      uiEl.appendChild(needTitle);
+
+      docs.forEach(d => {
+        const p = document.createElement('div');
+        const need = d.status !== 'ok';
+        p.className = `doc-item ${need ? 'need' : 'ok'}`;
+        p.textContent = `${need ? '⬆️' : '✅'} ${d.name} (${d.status})`;
+        uiEl.appendChild(p);
+      });
+
+      const docsLayout = document.createElement('div');
+      docsLayout.className = 'docs-layout';
+
+      const left = document.createElement('div');
+      const right = document.createElement('div');
+
+      if (ev.payload?.can_upload !== false) {
+        const card = document.createElement('div');
+        card.className = 'upload-card';
+        card.textContent = 'Загрузить или перетащить документ';
+
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+        input.style.display = 'none';
+        input.onchange = () => {
+          const file = input.files && input.files[0] ? input.files[0] : null;
+          if (file) uploadDocument(file);
+        };
+
+        card.onclick = () => input.click();
+        card.ondragover = (e) => { e.preventDefault(); card.classList.add('dragover'); };
+        card.ondragleave = () => card.classList.remove('dragover');
+        card.ondrop = (e) => {
+          e.preventDefault();
+          card.classList.remove('dragover');
+          const file = e.dataTransfer?.files && e.dataTransfer.files[0] ? e.dataTransfer.files[0] : null;
+          if (file) uploadDocument(file);
+        };
+
+        left.appendChild(card);
+        left.appendChild(input);
+      }
+
+      const uploaded = ev.payload?.uploaded_files || [];
+      const uploadedCard = document.createElement('div');
+      uploadedCard.className = 'uploaded-list';
+      uploadedCard.innerHTML = '<h4>Загруженные документы</h4>';
+      if (!uploaded.length) {
+        const empty = document.createElement('div');
+        empty.className = 'muted';
+        empty.textContent = 'Пока нет загруженных файлов.';
+        uploadedCard.appendChild(empty);
+      } else {
+        uploaded.forEach((f) => {
+          const p = document.createElement('div');
+          p.className = 'uploaded-file-item';
+          const name = String(f || '').split(/[/\\]/).pop();
+          p.textContent = `📄 ${name || f}`;
+          uploadedCard.appendChild(p);
+        });
+      }
+      right.appendChild(uploadedCard);
+
+      docsLayout.appendChild(left);
+      docsLayout.appendChild(right);
+      uiEl.appendChild(docsLayout);
+
+      const a = actions();
+      if (ev.payload?.can_submit !== false) {
+        btn('✅ Отправить заявку', () => action('/submit', {}, true), a, true);
+      }
+      return;
+    }
+
+    if (ev.stage === 'done') {
+      const p = document.createElement('div');
+      p.className = 'muted';
+      p.textContent = 'Менеджер получил заявку, скоро вернемся к вам с предложениями банков.';
+      uiEl.appendChild(p);
+      const a = actions();
+      btn('🔄 Новая заявка', () => action('/start', {}), a, true);
+      return;
+    }
+  }
+
+  function actions() {
+    const d = document.createElement('div');
+    d.className = 'actions';
+    uiEl.appendChild(d);
+    return d;
+  }
+
+  function btn(text, onClick, container = uiEl, primary = false) {
+    const b = document.createElement('button');
+    b.textContent = text;
+    if (primary) b.classList.add('primary');
+    b.onclick = onClick;
+    container.appendChild(b);
+  }
+
+  function inputWithBtn(placeholder, text, submit) {
+    const wrap = document.createElement('div');
+    wrap.className = 'row';
+    const i = document.createElement('input');
+    i.type = 'text';
+    i.placeholder = placeholder;
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.className = 'primary';
+    b.onclick = () => submit(i.value || '');
+    wrap.appendChild(i);
+    wrap.appendChild(b);
+    uiEl.appendChild(wrap);
+  }
+
+  function fileWithBtn(label, text, submit) {
+    const wrap = document.createElement('div');
+    wrap.className = 'row';
+
+    const i = document.createElement('input');
+    i.type = 'file';
+    i.accept = '.pdf,.doc,.docx,.jpg,.jpeg,.png';
+
+    const b = document.createElement('button');
+    b.textContent = text;
+    b.className = 'primary';
+    b.onclick = () => {
+      const file = i.files && i.files[0] ? i.files[0] : null;
+      submit(file);
+    };
+
+    const hint = document.createElement('div');
+    hint.className = 'muted';
+    hint.textContent = label;
+
+    wrap.appendChild(i);
+    wrap.appendChild(b);
+    wrap.appendChild(hint);
+    uiEl.appendChild(wrap);
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const raw = String(reader.result || '');
+        const comma = raw.indexOf(',');
+        resolve(comma >= 0 ? raw.slice(comma + 1) : raw);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadContract(file) {
+    if (!file) {
+      msgEl.textContent = 'Сначала выберите файл контракта.';
+      return;
+    }
+
+    startLoading('Загрузили файл. Начинаем анализировать документы...');
+    const contentBase64 = await fileToBase64(file);
+    const ev = await post('/intake/file-upload', {
+      session_id: sessionId,
+      filename: file.name,
+      content_base64: contentBase64,
+    });
+    stopLoading();
+    render(ev);
+  }
+
+  async function uploadDocument(file) {
+    if (!file) {
+      msgEl.textContent = 'Сначала выберите файл документа.';
+      return;
+    }
+
+    startLoading('Загружаем документ в заявку...');
+    const contentBase64 = await fileToBase64(file);
+    const ev = await post('/docs/upload-file', {
+      session_id: sessionId,
+      filename: file.name,
+      content_base64: contentBase64,
+    });
+    stopLoading();
+    render(ev);
+  }
+
+  async function action(path, payload, withLongLoader = false) {
+    if (withLongLoader) {
+      startLoading('Начали анализировать информацию...');
+    }
+    const ev = await post(path, {session_id: sessionId, ...payload});
+    stopLoading();
+    render(ev);
+  }
+
+  (async () => {
+    const init = await post('/session/new', {});
+    sessionId = init.session_id;
+    render(init);
+  })();
+</script>
+</body>
+</html>
