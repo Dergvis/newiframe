@@ -1,0 +1,10 @@
+{
+  "name": "Шахматы для Гоши",
+  "short_name": "GoshiChess",
+  "start_url": "./kids_chess.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb",
+  "lang": "ru",
+  "icons": []
+}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Шахматы для Гоши — MVP прототип</title>
+  <link rel="manifest" href="./kids_chess.webmanifest" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="stylesheet" href="./kids_chess.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1 class="title">Шахматы для Гоши ♟️</h1>
+        <p class="subtitle">MVP прототип: 2 стиля фигур, 3 уровня ИИ, анимации взятий и реакции на шах/мат.</p>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="card controls">
+        <label>Стиль фигур
+          <select id="style">
+            <option value="block">Block-inspired</option>
+            <option value="brick">Brick / Toy-inspired</option>
+          </select>
+        </label>
+
+        <label>Соперник
+          <select id="opponent"></select>
+        </label>
+
+        <label>Сложность
+          <select id="difficulty">
+            <option value="L1">L1 — Beginner</option>
+            <option value="L2">L2 — Explorer</option>
+            <option value="L3">L3 — Challenger</option>
+          </select>
+        </label>
+
+        <label>Режим анимаций
+          <select id="fun">
+            <option value="full">Full fun</option>
+            <option value="short">Short fun</option>
+            <option value="minimal">Minimal</option>
+          </select>
+        </label>
+
+        <button class="primary" id="newGame">Новая партия</button>
+        <button id="hint">Подсказка</button>
+        <p class="hint">Примечание: это MVP-прототип. Реализованы базовые правила, в т.ч. превращение пешки и взятие на проходе.</p>
+      </aside>
+
+      <main class="card board-wrap">
+        <div id="status" class="status"></div>
+        <div id="reaction" class="reaction"></div>
+        <div id="board" class="board" aria-label="Chess board"></div>
+        <div id="overlay" class="overlay" aria-live="polite">
+          <div id="overlayText" class="bubble"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="./kids_chess.js"></script>
+</body>
+</html>
