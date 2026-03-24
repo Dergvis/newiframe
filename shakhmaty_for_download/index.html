@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Шахматы для Гоши — MVP</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <section class="panel controls">
+      <h1>Шахматы для Гоши ♟️</h1>
+      <p class="muted">Готовый прототип: 2 стиля, 3 уровня ИИ, реакции и PWA.</p>
+
+      <label>Стиль фигур
+        <select id="style">
+          <option value="block">Block-inspired</option>
+          <option value="brick">Brick-inspired</option>
+        </select>
+      </label>
+
+      <label>Соперник
+        <select id="opponent"></select>
+      </label>
+
+      <label>Сложность
+        <select id="difficulty">
+          <option value="L1">L1 — Beginner</option>
+          <option value="L2">L2 — Explorer</option>
+          <option value="L3">L3 — Challenger</option>
+        </select>
+      </label>
+
+      <label>Анимации
+        <select id="fun">
+          <option value="full">Full</option>
+          <option value="short">Short</option>
+          <option value="minimal">Minimal</option>
+        </select>
+      </label>
+
+      <div class="btns">
+        <button id="newGame" class="primary">Новая партия</button>
+        <button id="hint">Подсказка</button>
+      </div>
+
+      <p class="muted small">Поддержка правил: шах, мат, пат, рокировка, взятие на проходе, превращение пешки.</p>
+    </section>
+
+    <section class="panel game">
+      <div id="status" class="status"></div>
+      <div id="reaction" class="reaction"></div>
+      <div class="board-wrap">
+        <div id="board" class="board" aria-label="chess-board"></div>
+        <div id="overlay" class="overlay"><div id="overlayText" class="bubble"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
