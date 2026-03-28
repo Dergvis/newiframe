@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Everybank Widget MVP</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#0f172a}
+    .wrap{max-width:960px;margin:18px auto;padding:0 16px}
+    .card{background:#fff;border:1px solid #dbe5f6;border-radius:14px;padding:16px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+    input,button,select{padding:10px;border-radius:10px;border:1px solid #cbd5e1}
+    button{cursor:pointer}
+    button.primary{background:#2563eb;color:#fff;border-color:#2563eb}
+    pre{background:#0b1020;color:#e2e8f0;padding:10px;border-radius:10px;overflow:auto}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h2>Everybank iframe widget (MVP)</h2>
+    <div id="status">Инициализация...</div>
+    <div id="ui"></div>
+    <h4>Debug event</h4>
+    <pre id="debug"></pre>
+  </div>
+</div>
+<script>
+  const API = window.API_BASE || 'https://api.everybank.ru';
+  const EMBED_KEY = new URLSearchParams(location.search).get('embed_key') || '';
+  const EXTERNAL_USER_ID = new URLSearchParams(location.search).get('external_user_id') || `user_${Math.random().toString(36).slice(2,8)}`;
+
+  let token = '';
+  let sessionId = '';
+  let selectedBanks = new Set();
+
+  const statusEl = document.getElementById('status');
+  const uiEl = document.getElementById('ui');
+  const debugEl = document.getElementById('debug');
+
+  const headers = () => ({'Content-Type':'application/json','Authorization':`Bearer ${token}`});
+
+  async function bootstrapSession() {
+    if (!EMBED_KEY) {
+      throw new Error('embed_key отсутствует в URL');
+    }
+    const resp = await fetch(`${API}/api/v1/embed/bootstrap`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({embed_key: EMBED_KEY, external_user_id: EXTERNAL_USER_ID})
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.detail || 'Bootstrap error');
+    token = data.access_token || '';
+    sessionId = data.session?.session_id || '';
+    return data.session;
+  }
+
+  async function api(path, method='GET', data=null) {
+    const res = await fetch(`${API}${path}`, {
+      method,
+      headers: token ? headers() : {'Content-Type':'application/json'},
+      body: data ? JSON.stringify(data) : undefined,
+    });
+    const js = await res.json();
+    debugEl.textContent = JSON.stringify(js, null, 2);
+    if (!res.ok) throw new Error(js.detail || 'API error');
+    return js;
+  }
+
+  function drawStart() {
+    uiEl.innerHTML = '';
+    const row = document.createElement('div'); row.className='row';
+    const idInput = document.createElement('input'); idInput.placeholder='Номер закупки / ИКЗ';
+    const idBtn = document.createElement('button'); idBtn.className='primary'; idBtn.textContent='Отправить ID';
+    idBtn.onclick = async () => {
+      await api('/api/v1/intake/id','POST',{session_id:sessionId,purchase_id:idInput.value});
+      await runPipeline();
+    };
+
+    const fileInput = document.createElement('input'); fileInput.type='file';
+    const fileBtn = document.createElement('button'); fileBtn.textContent='Отправить файл';
+    fileBtn.onclick = async () => {
+      const f = fileInput.files?.[0]; if (!f) return;
+      const base64 = await fileToBase64(f);
+      await api('/api/v1/intake/file','POST',{session_id:sessionId,filename:f.name,content_base64:base64});
+      await runPipeline();
+    };
+
+    const managerBtn = document.createElement('button'); managerBtn.textContent='Позвать менеджера';
+    managerBtn.onclick = async () => {
+      await api('/api/v1/manager/request','POST',{session_id:sessionId,mode:'message',payload:{text:'Нужна консультация'}});
+      await syncStatus();
+    };
+
+    row.append(idInput,idBtn,fileInput,fileBtn,managerBtn);
+    uiEl.appendChild(row);
+  }
+
+  function drawLaw() {
+    const row = document.createElement('div'); row.className='row';
+    ['44','223','Коммерческий'].forEach(law => {
+      const b = document.createElement('button'); b.textContent = `Закон ${law}`;
+      b.onclick = async () => { await api('/api/v1/law','POST',{session_id:sessionId,law}); await loadOffers(); };
+      row.appendChild(b);
+    });
+    uiEl.appendChild(row);
+  }
+
+  function drawOffers(offers, selected = []) {
+    selectedBanks = new Set(selected);
+    offers.forEach(group => {
+      const block = document.createElement('div'); block.className='card';
+      block.innerHTML = `<h4>${group.title}</h4><div>${group.amount} ₽ / ${group.days} дней</div>`;
+      group.banks.forEach(bank => {
+        const b = document.createElement('button');
+        b.textContent = `${selectedBanks.has(bank.id)?'✅':'⬜'} ${bank.name} (${bank.rate}%)`;
+        b.onclick = () => {
+          if (selectedBanks.has(bank.id)) selectedBanks.delete(bank.id); else selectedBanks.add(bank.id);
+          loadOffers();
+        };
+        block.appendChild(b);
+      });
+      uiEl.appendChild(block);
+    });
+
+    const row = document.createElement('div'); row.className='row';
+    const confirm = document.createElement('button'); confirm.className='primary'; confirm.textContent='Подтвердить банки';
+    confirm.onclick = async () => {
+      await api('/api/v1/offers/select','POST',{session_id:sessionId,bank_ids:[...selectedBanks]});
+      await syncStatus();
+    };
+
+    const docInput = document.createElement('input'); docInput.type='file';
+    const upload = document.createElement('button'); upload.textContent='Загрузить документ';
+    upload.onclick = async () => {
+      const f = docInput.files?.[0]; if (!f) return;
+      const base64 = await fileToBase64(f);
+      await api('/api/v1/documents/upload','POST',{session_id:sessionId,filename:f.name,content_base64:base64});
+      await syncStatus();
+    };
+
+    row.append(confirm, docInput, upload);
+    uiEl.appendChild(row);
+  }
+
+  async function runPipeline() {
+    statusEl.textContent = 'Запускаем pipeline...';
+    const start = await api('/api/v1/pipeline/start','POST',{session_id:sessionId});
+    const task = await api(`/api/v1/pipeline/task?task_id=${encodeURIComponent(start.task_id)}`);
+    statusEl.textContent = `Pipeline: ${task.status}`;
+    await syncStatus();
+  }
+
+  async function loadOffers() {
+    uiEl.innerHTML = '';
+    const data = await api(`/api/v1/offers?session_id=${encodeURIComponent(sessionId)}`);
+    drawOffers(data.offers || [], data.selected_banks || []);
+  }
+
+  async function syncStatus() {
+    const ev = await api(`/api/v1/status?session_id=${encodeURIComponent(sessionId)}`);
+    statusEl.textContent = `Stage: ${ev.stage}`;
+    uiEl.innerHTML = '';
+
+    if (ev.stage === 'intake' || ev.stage === 'manager_contact') {
+      drawStart();
+      return;
+    }
+    if (ev.stage === 'law') {
+      drawLaw();
+      return;
+    }
+    if (ev.stage === 'offers' || ev.stage === 'documents') {
+      await loadOffers();
+      return;
+    }
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result).split(',')[1] || '');
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  (async () => {
+    try {
+      statusEl.textContent = 'Инициализация embed-сессии...';
+      const session = await bootstrapSession();
+      if (!sessionId) {
+        sessionId = session.session_id;
+      }
+      await syncStatus();
+    } catch (e) {
+      statusEl.textContent = `Ошибка: ${e.message}`;
+    }
+  })();
+</script>
+</body>
+</html>
